@@ -14,3 +14,6 @@ SSH daemon should be running by default
 Test user should be present by default
     ${operation}=    Cumulocity.Execute Shell Command    grep -q iotadmin /etc/passwd
     ${operation}=    Operation Should Be SUCCESSFUL    ${operation}
+
+Deployment flows should be installed by default
+    Cumulocity.Device Should Have Installed Software    c8y/c8y-deploy-poll    c8y/c8y-deploy-status    c8y/c8y-deploy-operation
