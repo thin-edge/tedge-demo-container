@@ -170,7 +170,7 @@ The following features are covered by the demo.
 * [x] mqtt-logger (to better understand what messages are going in and out)
 * [x] Device reboot
 * [x] Device Profile
-* [x] Deployment Manager (systemd image only): the [deployment flows](https://github.com/thin-edge/tedge-flows-examples/tree/main/flows) `c8y-deploy-poll`, `c8y-deploy-status` and `c8y-deploy-operation` are installed, and the device checks for the `demo` deployment
+* [x] Deployment Manager (Private Preview in Cumulocity, systemd image only): the [deployment flows](https://github.com/thin-edge/tedge-flows-examples/tree/main/flows) `c8y-deploy-poll`, `c8y-deploy-status` and `c8y-deploy-operation` are installed, and the device checks for the `demo` deployment
 * [x] Firmware Update (simulated)
 * [x] Log management
     * [x] log files
