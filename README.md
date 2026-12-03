@@ -167,7 +167,7 @@ The following features are covered by the demo.
 
 * [x] Availability Monitoring
 * [x] Configuration management
-* [x] mqtt-logger (to better understand what messages are going in and out)
+* [x] MQTT message logging via [mosquitto-log](https://github.com/thin-edge/mosquitto-log) (to better understand what messages are going in and out, use `mqtt-log` to query them)
 * [x] Device reboot
 * [x] Device Profile
 * [x] Deployment Manager (Private Preview in Cumulocity, systemd image only): the [deployment flows](https://github.com/thin-edge/tedge-flows-examples/tree/main/flows) `c8y-deploy-poll`, `c8y-deploy-status` and `c8y-deploy-operation` are installed, and the device checks for the `demo` deployment
