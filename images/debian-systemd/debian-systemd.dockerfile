@@ -28,23 +28,10 @@ RUN apt-get -y update --allow-releaseinfo-change \
         collectd-core \
         # extra collectd shared libraries
         libmnl0 \
+        # collectd mqtt plugin (previously pulled in by the Debian mosquitto packages)
+        libmosquitto1 \
         vim.tiny \
-        mosquitto \
-        mosquitto-clients
-
-# Note: Avoid using mosquitto 2.0.18 due to a session persistence bug when using `per_listener_settings true
-# Only comment out the custom install logic to make it easier to re-enable once the bug is resolved
-# See https://github.com/thin-edge/thin-edge.io/issues/3185 for more details
-# Install more recent version of mosquitto >= 2.0.18 from debian backports to avoid mosquitto following bugs:
-# The mosquitto repo can't be used as it does not included builds for arm64/aarch64 (only amd64 and armhf)
-# * https://github.com/eclipse/mosquitto/issues/2604 (2.0.11)
-# * https://github.com/eclipse/mosquitto/issues/2634 (2.0.15)
-# * https://github.com/eclipse/mosquitto/issues/2618 (2.0.18)
-#RUN sh -c "echo 'deb [signed-by=/usr/share/keyrings/debian-archive-keyring.gpg] http://deb.debian.org/debian bookworm-backports main' > /etc/apt/sources.list.d/debian-bookworm-backports.list" \
-#    && apt-get update \
-#    && DEBIAN_FRONTEND=noninteractive apt-get -y --no-install-recommends install -t bookworm-backports \
-#        mosquitto \
-#        mosquitto-clients
+        jq
 
 # Remove unnecessary systemd services
 RUN rm -f /lib/systemd/system/multi-user.target.wants/* \
@@ -64,12 +51,6 @@ COPY common/config/journald/storage-limits.conf /etc/systemd/journald.conf.d/con
 WORKDIR /root
 COPY common/bootstrap.sh /usr/bin/bootstrap.sh
 
-# mqtt-logger
-COPY common/utils/mqtt-logger/mqtt-logger.service /lib/systemd/system/
-COPY common/utils/mqtt-logger/mqtt-logger /usr/bin/
-RUN chmod a+x /usr/bin/mqtt-logger \
-    && systemctl enable mqtt-logger.service
-
 # startup-notifier
 COPY common/utils/startup-notifier/startup-notifier.service /lib/systemd/system/
 COPY common/utils/startup-notifier/startup-notifier /usr/bin/
@@ -78,6 +59,18 @@ RUN chmod a+x /usr/bin/startup-notifier \
 
 # Shutdown handler
 COPY common/utils/on_shutdown.sh /usr/bin/on_shutdown.sh
+
+# Mosquitto (from the thin-edge.io community repository)
+# * tedge-mosquitto-gnu: newer mosquitto (2.1.x) than the Debian package, it provides mosquitto and mosquitto-clients
+# * mosquitto-log-plugin: broker plugin which logs all MQTT messages to /var/log/mosquitto/mqtt-messages-*.log
+# * mosquitto-log-client: mqtt-log cli to query the MQTT message logs
+# It is installed before thin-edge.io so that the tedge mosquitto dependency is already satisfied
+RUN curl -1sLf 'https://dl.cloudsmith.io/public/thinedge/community/setup.deb.sh' | bash \
+    && DEBIAN_FRONTEND=noninteractive apt-get -y --no-install-recommends install \
+        tedge-mosquitto-gnu \
+        mosquitto-log-plugin \
+        mosquitto-log-client \
+    && systemctl enable mosquitto.service
 
 RUN echo "running" \
     && wget -O - thin-edge.io/install.sh | sh -s -- --channel "$TEDGE_CHANNEL" \
@@ -148,6 +141,7 @@ RUN update-ca-certificates -f
 # Custom mosquitto config
 COPY common/config/mosquitto.conf /etc/mosquitto/mosquitto.conf
 COPY common/config/mosquitto-conf/tedge-networkcontainer.conf /etc/tedge/mosquitto-conf/
+COPY common/config/mosquitto-conf.d/30_message_logger.conf /etc/mosquitto/conf.d/
 
 # sudoers
 COPY common/config/sudoers.d/* /etc/sudoers.d/
