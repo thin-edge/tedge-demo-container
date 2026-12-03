@@ -28,6 +28,8 @@ RUN apt-get -y update --allow-releaseinfo-change \
         collectd-core \
         # extra collectd shared libraries
         libmnl0 \
+        # collectd mqtt plugin (previously pulled in by the Debian mosquitto packages)
+        libmosquitto1 \
         vim.tiny \
         jq
 
