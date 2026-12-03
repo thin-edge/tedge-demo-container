@@ -84,6 +84,7 @@ RUN echo "running" \
     && systemctl enable collectd \
     && DEBIAN_FRONTEND=noninteractive apt-get -y --no-install-recommends install \
         tedge-inventory-plugin \
+        tedge-parameter-plugin \
         tedge-monit-setup \
         tedge-nodered-plugin \
         # Local PKI service for easy child device registration
