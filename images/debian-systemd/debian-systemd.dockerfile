@@ -127,6 +127,14 @@ COPY --chown=tedge:tedge common/mappers /etc/tedge/mappers/
 COPY common/config/tedge-configuration-plugin.toml /etc/tedge/plugins/
 COPY common/config/tedge-log-plugin.toml /etc/tedge/plugins/
 COPY common/utils/workflows/firmware_update.toml /etc/tedge/operations/
+
+# Cumulocity Deployment Manager flows (latest releases, unless pinned, e.g. "c8y-deploy-poll@0.6.1").
+# c8y-deploy-poll checks for the "demo" deployment, and only checks occasionally
+# whether the deployment service exists on tenants which do not have it
+ARG DEPLOY_FLOWS="c8y-deploy-poll c8y-deploy-status c8y-deploy-operation"
+COPY common/utils/install-flows.sh /usr/bin/install-flows.sh
+RUN chmod a+x /usr/bin/install-flows.sh \
+    && install-flows.sh $DEPLOY_FLOWS
 COPY common/config/collectd.conf /etc/collectd/collectd.conf
 COPY common/config/collectd.conf.d /etc/collectd/collectd.conf.d
 COPY common/utils/collectd-cgroup-memory /usr/share/collectd/cgroup-memory
