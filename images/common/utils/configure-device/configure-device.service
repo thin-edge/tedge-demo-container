@@ -1,5 +1,8 @@
 [Unit]
 Description=Device configuration service which is only run once on first run
+# Services which load the local client certificate (created by 30_init-pki) at startup
+# must wait for the first-run configuration to finish
+Before=tedge-container-plugin.service
 
 [Service]
 Type=oneshot
