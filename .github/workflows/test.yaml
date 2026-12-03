@@ -17,7 +17,6 @@ on:
         description: "Commit SHA or branch to test"
         required: false
         default: ""
-  merge_group:
 
 permissions:
   contents: read
@@ -81,7 +80,7 @@ jobs:
         with:
           # repository_dispatch: use the PR's head SHA from the slash command payload
           # workflow_dispatch:   use the manually specified ref (or the triggering ref)
-          # pull_request / merge_group: use the default (current SHA)
+          # pull_request:        use the default (current SHA)
           ref: ${{ github.event.client_payload.pull_request.head.sha || inputs.ref || github.sha }}
           fetch-depth: 0
 
@@ -221,7 +220,7 @@ jobs:
       - name: Report "Tests Pass" status
         # repository_dispatch: the PR head SHA from the slash command payload
         # pull_request:        the PR head SHA (github.sha is the merge commit)
-        # merge_group / workflow_dispatch: the tested commit
+        # workflow_dispatch:   the tested commit
         if: ${{ always() }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
